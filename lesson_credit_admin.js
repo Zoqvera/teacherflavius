@@ -12,6 +12,7 @@
     revoked_excess: "Revogação prevista: crédito acima do plano atual",
     revoked_review: "Revogação a revisar",
     revoked_attended_original_class: "Revogação justificada: compareceu à aula originalmente cancelada",
+    revoked_teacher_authorized: "Revogação justificada: decisão administrativa do professor",
     active_unpaid: "Crédito ativo sem mensalidade quitada — intervenção necessária",
     active_excess: "Crédito ativo acima do plano atual — revisar direitos anteriores",
     approved_historical_exception: "Crédito histórico preservado por decisão expressa do professor",
@@ -60,6 +61,7 @@
     const justified = [
       "approved_historical_exception",
       "revoked_attended_original_class",
+      "revoked_teacher_authorized",
       "fixed_historical_replacement_eligible"
     ].includes(credit.classification);
     const statusClass = critical ? "danger" : (justified ? "success" : (revoked ? "danger" : "warning"));
@@ -91,6 +93,7 @@
       summaryMetric("Revogações esperadas: sem pagamento", summary.revoked_unpaid),
       summaryMetric("Revogações esperadas: redução de plano", summary.revoked_excess),
       summaryMetric("Revogações justificadas: presença na aula original", summary.revoked_attended_original_class),
+      summaryMetric("Revogações justificadas: decisão do professor", summary.revoked_teacher_authorized),
       summaryMetric("Exigem revisão", reviews),
       summaryMetric("Créditos históricos justificados", summary.approved_historical_exception),
       summaryMetric("Créditos FLEXÍVEL utilizáveis hoje", summary.flexible_usable_today),
@@ -106,7 +109,7 @@
       'Créditos FLEXÍVEL fora da vigência não entram no saldo utilizável, mesmo que o estado histórico seja available. ' +
       'Para turmas fixas e individuais, a cobertura financeira encerrada não extingue automaticamente o direito de reposição. ' +
       'A auditoria usa a regra efetiva de elegibilidade, preserva créditos legítimos e destaca históricos sem elegibilidade atual. ' +
-      'Créditos acima do plano atual exigem análise contratual; presenças confirmadas após cancelamento justificam revogações documentadas, sem criar reposições extras.</p>' +
+      'Créditos acima do plano atual exigem análise contratual; presenças confirmadas após cancelamento e decisões administrativas documentadas justificam revogações, sem criar reposições extras.</p>' +
       '<div class="credit-audit-summary">' + metrics + '</div>' +
       '<details class="credit-audit-details"><summary>Consultar créditos auditados (' +
       escapeHtml(credits.length) + ' exibidos; limite de ' +

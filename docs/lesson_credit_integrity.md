@@ -72,6 +72,7 @@ health check operacional. A auditoria separa:
 | `revoked_excess` | Crédito acima do plano mensal atual, revogado | Esperado; verificar histórico se necessário |
 | `revoked_review` | Revogação sem causa identificada ou sem evidência suficiente | Revisão (warning) |
 | `revoked_attended_original_class` | Cancelamento preservado, presença confirmada e revogação expressamente justificada | Histórico justificado (informativo) |
+| `revoked_teacher_authorized` | Crédito não utilizado e sem reserva, revogado por decisão administrativa expressa e documentada | Histórico justificado (informativo) |
 | `revoked_confirmed_booking` | Revogado, mas com reserva confirmada | Crítico |
 | `active_unpaid` | Contratual não revogado, porém mensalidade não quitada | Crítico |
 | `active_excess` | Contratual ativo acima do plano atual e sem justificativa documentada | Revisão (warning) |
@@ -105,6 +106,22 @@ continuam prioritárias.
 
 A sincronização financeira não restaura automaticamente um crédito revogado
 com justificativa registrada, mesmo quando a mensalidade está quitada.
+
+### Revogação por decisão administrativa expressa
+
+Ao revogar créditos sem utilização ou reserva por decisão do professor,
+registre individualmente em `private.lesson_credit_revocation_justifications`
+o motivo `teacher_authorized_revocation`, com descrição concreta da
+autorização e data do registro. Essa operação é restrita à administração
+privilegiada do banco; o navegador não recebe permissão de gravação.
+
+A classificação `revoked_teacher_authorized` exige revogação vigente,
+justificativa registrada após ou no instante da revogação, estado
+`available` ou `forfeited`, ausência de utilização e ausência de reserva.
+Ela não prevalece sobre reserva confirmada, ausência de quitação ou
+redução do plano. Sem esses requisitos, a revogação continua exigindo
+revisão. Não alterar créditos, pagamentos ou históricos apenas para
+regularizar o monitor.
 
 **Limitação temporal:** `student_billing_settings.classes_per_month` descreve
 o plano atual, e não necessariamente a quantidade contratada na competência
@@ -142,7 +159,8 @@ leitura direta de tabelas privadas no navegador nem operação de alteração.
 6. **Comparecimento após cancelamento**: preservar o cancelamento, confirmar a presença e justificar a revogação.
 7. **Ressincronização**: mensalidade paga não pode reativar crédito revogado com justificativa.
 8. **Evidência ausente**: justificar sem presença ou cancelamento não elimina o alerta.
-9. **Autorização**: estudantes não acessam a RPC administrativa, mesmo
+9. **Revogação administrativa**: uma decisão documentada para um crédito não utilizado e sem reserva deve aparecer como histórico justificado; uma decisão ausente, anterior à revogação ou incompatível com o crédito não elimina a revisão.
+10. **Autorização**: estudantes não acessam a RPC administrativa, mesmo
    conhecendo seu nome.
 
 Não há alteração no conteúdo público, nas configurações de indexação ou no sitemap.
