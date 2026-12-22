@@ -133,3 +133,42 @@ test("comment-only checksum exception requires an independent live catalog gate"
   assert.match(attestation, /not has_schema_privilege\('authenticated', 'private', 'USAGE'\)/);
   assert.match(attestation, /not exists \(/);
 });
+
+const BLACKOUT_MIGRATION = "20261222013847_harden_teacher_lesson_blackout_rls.sql";
+
+function loadBlackoutHardening() {
+  return fs.readFileSync(
+    path.join(__dirname, "..", "supabase", "migrations", BLACKOUT_MIGRATION),
+    "utf8"
+  ).replace(/^\s*--.*$/gm, "");
+}
+
+test("teacher blackout hardening enables RLS without changing schedule data", () => {
+  const sql = loadBlackoutHardening();
+  assert.match(sql, /alter table private\.teacher_lesson_blackouts enable row level security;/i);
+  assert.match(sql, /revoke all on table private\.teacher_lesson_blackouts\s+from public, anon, authenticated, service_role;/i);
+  assert.doesNotMatch(sql, /\b(?:insert into|update private\.|delete from|truncate|drop table|create policy|grant execute|force row level security)\b/i);
+  assert.match(sql, /set_config\('lock_timeout', '5s', true\)/);
+});
+
+test("only internal callers may execute the three blackout routines", () => {
+  const sql = loadBlackoutHardening();
+  for (const signature of [
+    "is_teacher_lesson_blocked\\(date\\)",
+    "enforce_teacher_blackout_makeup_slot\\(\\)",
+    "enforce_teacher_blackout_booking\\(\\)"
+  ]) {
+    assert.match(sql, new RegExp(
+      "revoke all on function private\\." + signature +
+      "\\s+from public, anon, authenticated, service_role;", "i"
+    ));
+  }
+  assert.match(sql, /has_function_privilege\(permission_role\.role_name, guard\.routine_oid, 'EXECUTE'\)/);
+  assert.doesNotMatch(sql, /create or replace function|alter function|drop trigger/i);
+});
+
+test("blackout hardening skips an entirely absent optional feature but rejects partial installation", () => {
+  const sql = loadBlackoutHardening();
+  assert.match(sql, /if blackout_table is null and date_guard is null\s+and slot_guard is null and booking_guard is null then[\s\S]*?return;/);
+  assert.match(sql, /if blackout_table is null or date_guard is null\s+or slot_guard is null or booking_guard is null then\s+raise exception/);
+});
