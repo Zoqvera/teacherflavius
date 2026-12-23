@@ -1,0 +1,1 @@
+ALTER TABLE private.student_billing_due_date_overrides DROP CONSTRAINT student_billing_due_overrides_interval_check, ADD CONSTRAINT student_billing_due_overrides_interval_check CHECK (second_due_date = first_due_date + 30 OR (second_due_date = first_due_date + 31 AND EXTRACT(DAY FROM second_due_date) = 1) OR second_due_date = (first_due_date + INTERVAL '1 month')::date);
